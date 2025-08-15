@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Loan Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .header .subtitle {
+            color: #4a5568;
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            margin: 2px;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-tab.active {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2d3748;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-panel {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .content-panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, 
+        .form-group select:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .currency::before {
+            content: "₦";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #4a5568;
+            font-weight: bold;
+        }
+
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-input input {
+            padding-left: 35px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .loan-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .loan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .loan-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .loan-id {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .loan-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .status-pending { background: #fed7d7; color: #c53030; }
+        .status-approved { background: #c6f6d5; color: #2f855a; }
+        .status-rejected { background: #fed7d7; color: #c53030; }
+        .status-active { background: #bee3f8; color: #2b6cb0; }
+
+        .loan-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-label {
+            font-size: 0.9em;
+            color: #718096;
+            margin-bottom: 2px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 1.1em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 1.1em;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-filter input,
+        .search-filter select {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                margin-bottom: 5px;
+            }
+            
+            .loan-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .loan-status {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Automated Loan Management System</h1>
+            <div class="subtitle">Data-Driven Decision Making & Risk Assessment</div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showPanel('dashboard')">📊 Dashboard</button>
+            <button class="nav-tab" onclick="showPanel('new-application')">📝 New Application</button>
+            <button class="nav-tab" onclick="showPanel('applications')">📋 Applications</button>
+            <button class="nav-tab" onclick="showPanel('risk-assessment')">⚠️ Risk Assessment</button>
+            <button class="nav-tab" onclick="showPanel('active-loans')">💰 Active Loans</button>
+            <button class="nav-tab" onclick="showPanel('payments')">💳 Payments</button>
+            <button class="nav-tab" onclick="showPanel('reports')">📈 Reports</button>
+        </div>
+
+        <!-- Dashboard Panel -->
+        <div id="dashboard" class="content-panel active">
+            <h2>📊 Dashboard Overview</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">127</div>
+                    <div class="stat-label">Total Applications</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">89</div>
+                    <div class="stat-label">Active Loans</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">₦45.2M</div>
+                    <div class="stat-label">Total Portfolio</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">94.2%</div>
+                    <div class="stat-label">Collection Rate</div>
+                </div>
+            </div>
+
+            <h3>Recent Activities</h3>
+            <div class="loan-card">
+                <div class="loan-header">
+                    <div class="loan-id">LN-2024-001234</div>
+                    <div class="loan-status status-pending">Pending Review</div>
+                </div>
+                <div class="loan-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Applicant</div>
+                        <div class="detail-value">Adebayo Johnson</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Requested Amount</div>
+                        <div class="detail-value">₦2,500,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Purpose</div>
+                        <div class="detail-value">Business Expansion</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Applied Date</div>
+                        <div class="detail-value">15 Aug 2025</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loan-card">
+                <div class="loan-header">
+                    <div class="loan-id">LN-2024-001233</div>
+                    <div class="loan-status status-approved">Approved</div>
+                </div>
+                <div class="loan-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Applicant</div>
+                        <div class="detail-value">Fatima Abubakar</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Approved Amount</div>
+                        <div class="detail-value">₦1,800,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Purpose</div>
+                        <div class="detail-value">Home Improvement</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Approval Date</div>
+                        <div class="detail-value">14 Aug 2025</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Application Panel -->
+        <div id="new-application" class="content-panel">
+            <h2>📝 New Loan Application - Automated Data Processing</h2>
+            <div style="background: #e6fffa; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid #38b2ac;">
+                <strong>🤖 Automated Processing:</strong> This system automatically processes and validates all input data for risk assessment and decision support.
+            </div>
+            
+            <form id="loanForm">
+                <h3>Personal Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="applicantName">Full Name</label>
+                        <input type="text" id="applicantName" name="applicantName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number</label>
+                        <input type="tel" id="phoneNumber" name="phoneNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bvn">Bank Verification Number (BVN)</label>
+                        <input type="text" id="bvn" name="bvn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" min="18" max="65" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="creditScore">Credit Score Range</label>
+                        <select id="creditScore" name="creditScore" required>
+                            <option value="">Select credit score range</option>
+                            <option value="300-500">Poor (300-500)</option>
+                            <option value="501-650">Fair (501-650)</option>
+                            <option value="651-750">Good (651-750)</option>
+                            <option value="751-850">Excellent (751-850)</option>
+                            <option value="unknown">Unknown/No Credit History</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Loan Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="loanAmount">Requested Amount (₦)</label>
+                        <select id="loanAmount" name="loanAmount" required>
+                            <option value="">Select loan amount</option>
+                            <option value="50000">₦50,000</option>
+                            <option value="100000">₦100,000</option>
+                            <option value="200000">₦200,000</option>
+                            <option value="300000">₦300,000</option>
+                            <option value="500000">₦500,000</option>
+                            <option value="750000">₦750,000</option>
+                            <option value="1000000">₦1,000,000</option>
+                            <option value="1500000">₦1,500,000</option>
+                            <option value="2000000">₦2,000,000</option>
+                            <option value="2500000">₦2,500,000</option>
+                            <option value="3000000">₦3,000,000</option>
+                            <option value="4000000">₦4,000,000</option>
+                            <option value="5000000">₦5,000,000</option>
+                            <option value="7500000">₦7,500,000</option>
+                            <option value="10000000">₦10,000,000</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="loanTerm">Loan Tenure (Months)</label>
+                        <select id="loanTerm" name="loanTerm" required>
+                            <option value="">Select tenure</option>
+                            <option value="1">1 Month</option>
+                            <option value="2">2 Months</option>
+                            <option value="3">3 Months</option>
+                            <option value="4">4 Months</option>
+                            <option value="5">5 Months</option>
+                            <option value="6">6 Months</option>
+                            <option value="9">9 Months</option>
+                            <option value="12">12 Months</option>
+                            <option value="15">15 Months</option>
+                            <option value="18">18 Months</option>
+                            <option value="24">24 Months</option>
+                            <option value="30">30 Months</option>
+                            <option value="36">36 Months</option>
+                            <option value="42">42 Months</option>
+                            <option value="48">48 Months</option>
+                            <option value="60">60 Months</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="loanPurpose">Loan Purpose</label>
+                        <select id="loanPurpose" name="loanPurpose" required>
+                            <option value="">Select purpose</option>
+                            <option value="business">Business Expansion</option>
+                            <option value="personal">Personal Use</option>
+                            <option value="education">Education</option>
+                            <option value="medical">Medical Emergency</option>
+                            <option value="home">Home Improvement</option>
+                            <option value="vehicle">Vehicle Purchase</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Financial Information</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="monthlyIncome">Monthly Income Range (₦)</label>
+                        <select id="monthlyIncome" name="monthlyIncome" required>
+                            <option value="">Select income range</option>
+                            <option value="50000">₦50,000 - ₦100,000</option>
+                            <option value="150000">₦100,001 - ₦200,000</option>
+                            <option value="300000">₦200,001 - ₦400,000</option>
+                            <option value="600000">₦400,001 - ₦800,000</option>
+                            <option value="1200000">₦800,001 - ₦1,600,000</option>
+                            <option value="2500000">₦1,600,001 and above</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="existingDebts">Existing Monthly Debt Level</label>
+                        <select id="existingDebts" name="existingDebts" required>
+                            <option value="">Select debt level</option>
+                            <option value="none">No Existing Debts</option>
+                            <option value="low">Low (less than 20% of income)</option>
+                            <option value="moderate">Moderate (20-40% of income)</option>
+                            <option value="high">High (40-60% of income)</option>
+                            <option value="very-high">Very High (over 60% of income)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="monthlyExpenses">Monthly Living Expenses</label>
+                        <select id="monthlyExpenses" name="monthlyExpenses" required>
+                            <option value="">Select expense range</option>
+                            <option value="low">Low (less than 30% of income)</option>
+                            <option value="moderate">Moderate (30-50% of income)</option>
+                            <option value="high">High (50-70% of income)</option>
+                            <option value="very-high">Very High (over 70% of income)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="collateralValue">Collateral Available</label>
+                        <select id="collateralValue" name="collateralValue" required>
+                            <option value="">Select collateral status</option>
+                            <option value="none">No Collateral</option>
+                            <option value="partial">Partial (less than loan amount)</option>
+                            <option value="full">Full (equal to loan amount)</option>
+                            <option value="excess">Excess (more than loan amount)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3>Employment Details</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="employment">Employment Type</label>
+                        <select id="employment" name="employment" required>
+                            <option value="">Select employment type</option>
+                            <option value="full-time">Full-time Employee</option>
+                            <option value="part-time">Part-time Employee</option>
+                            <option value="self-employed">Self Employed</option>
+                            <option value="business-owner">Business Owner</option>
+                            <option value="contract">Contract Worker</option>
+                            <option value="retired">Retired</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="employer">Employer/Company</label>
+                        <input type="text" id="employer" name="employer" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="workExperience">Work Experience (Years)</label>
+                        <input type="number" id="workExperience" name="workExperience" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="jobStability">Job Stability Score (1-10)</label>
+                        <input type="number" id="jobStability" name="jobStability" min="1" max="10" placeholder="Self-assess job security">
+                    </div>
+                </div>
+
+                <h3>Banking & Credit History</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="bankName">Primary Bank</label>
+                        <select id="bankName" name="bankName" required>
+                            <option value="">Select primary bank</option>
+                            <option value="access">Access Bank</option>
+                            <option value="gtb">Guaranty Trust Bank</option>
+                            <option value="firstbank">First Bank</option>
+                            <option value="zenith">Zenith Bank</option>
+                            <option value="uba">United Bank for Africa</option>
+                            <option value="sterling">Sterling Bank</option>
+                            <option value="fcmb">First City Monument Bank</option>
+                            <option value="union">Union Bank</option>
+                            <option value="ecobank">Ecobank</option>
+                            <option value="stanbic">Stanbic IBTC Bank</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="accountAge">Account Age</label>
+                        <select id="accountAge" name="accountAge" required>
+                            <option value="">Select account age</option>
+                            <option value="new">Less than 1 year</option>
+                            <option value="young">1-3 years</option>
+                            <option value="established">3-7 years</option>
+                            <option value="mature">7-15 years</option>
+                            <option value="long-standing">Over 15 years</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="previousLoans">Previous Loan History</label>
+                        <select id="previousLoans" name="previousLoans" required>
+                            <option value="">Select history</option>
+                            <option value="none">No Previous Loans</option>
+                            <option value="excellent">Excellent Repayment History</option>
+                            <option value="good">Good Repayment History</option>
+                            <option value="average">Average Repayment History</option>
+                            <option value="poor">Poor Repayment History</option>
+                            <option value="default">Previous Default</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="loanDefaults">Number of Past Defaults</label>
+                        <select id="loanDefaults" name="loanDefaults" required>
+                            <option value="">Select default history</option>
+                            <option value="0">No Defaults</option>
+                            <option value="1">1 Default</option>
+                            <option value="2">2 Defaults</option>
+                            <option value="3">3 Defaults</option>
+                            <option value="4+">4 or More Defaults</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="homeAddress">Home Address</label>
+                    <textarea id="homeAddress" name="homeAddress" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="additionalInfo">Additional Information</label>
+                    <textarea id="additionalInfo" name="additionalInfo" rows="4" placeholder="Any additional information that might support your application"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Submit for Automated Processing</button>
+                <button type="reset" class="btn btn-secondary">Reset Form</button>
+            </form>
+        </div>
+
+        <!-- Applications Panel -->
+        <div id="applications" class="content-panel">
+            <h2>📋 Loan Applications</h2>
+            
+            <div class="search-filter">
+                <input type="text" placeholder="Search by name, ID, or phone..." id="searchApplications">
+                <select id="filterStatus">
+                    <option value="">All Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                </select>
+                <select id="filterAmount">
+                    <option value="">All Amounts</option>
+                    <option value="0-500000">₦0 - ₦500,000</option>
+                    <option value="500000-2000000">₦500,000 - ₦2,000,000</option>
+                    <option value="2000000-5000000">₦2,000,000 - ₦5,000,000</option>
+                    <option value="5000000+">₦5,000,000+</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Application ID</th>
+                            <th>Applicant Name</th>
+                            <th>Amount Requested</th>
+                            <th>Purpose</th>
+                            <th>Status</th>
+                            <th>Date Applied</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>LN-2024-001234</td>
+                            <td>Adebayo Johnson</td>
+                            <td>₦2,500,000</td>
+                            <td>Business Expansion</td>
+                            <td><span class="loan-status status-pending">Pending</span></td>
+                            <td>15 Aug 2025</td>
+                            <td>
+                                <button class="btn btn-success" onclick="processApplication('approve')">Approve</button>
+                                <button class="btn btn-danger" onclick="processApplication('reject')">Reject</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>LN-2024-001233</td>
+                            <td>Fatima Abubakar</td>
+                            <td>₦1,800,000</td>
+                            <td>Home Improvement</td>
+                            <td><span class="loan-status status-approved">Approved</span></td>
+                            <td>14 Aug 2025</td>
+                            <td>
+                                <button class="btn btn-primary" onclick="viewDetails()">View Details</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>LN-2024-001232</td>
+                            <td>Chidi Okwu</td>
+                            <td>₦3,200,000</td>
+                            <td>Vehicle Purchase</td>
+                            <td><span class="loan-status status-pending">Pending</span></td>
+                            <td>13 Aug 2025</td>
+                            <td>
+                                <button class="btn btn-success" onclick="processApplication('approve')">Approve</button>
+                                <button class="btn btn-danger" onclick="processApplication('reject')">Reject</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Loan Approval Details Panel -->
+        <div id="loan-approval" class="content-panel">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="color: #48bb78; font-size: 3em; margin-bottom: 10px;">🎉 LOAN APPROVED!</h1>
+                <p style="font-size: 1.5em; color: #2d3748;">Congratulations! Your loan application has been successfully approved.</p>
+            </div>
+
+            <div class="loan-card" style="border-left: 5px solid #48bb78; background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%);">
+                <h2 style="color: #2d3748; margin-bottom: 20px;">📋 Loan Approval Details</h2>
+                
+                <div class="loan-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Loan ID</div>
+                        <div class="detail-value" id="approvalLoanId">LN-2024-001234</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Customer Name</div>
+                        <div class="detail-value" id="approvalCustomerName">John Doe</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Email Address</div>
+                        <div class="detail-value" id="approvalCustomerEmail">john.doe@email.com</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Phone Number</div>
+                        <div class="detail-value" id="approvalCustomerPhone">+234 800 123 4567</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Requested Amount</div>
+                        <div class="detail-value" id="approvalRequestedAmount">₦1,000,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Approved Amount</div>
+                        <div class="detail-value" style="color: #48bb78; font-size: 1.3em;" id="approvalApprovedAmount">₦1,000,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Loan Tenure</div>
+                        <div class="detail-value" id="approvalTenure">12 Months</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Interest Rate</div>
+                        <div class="detail-value" style="color: #ed8936; font-weight: bold;" id="approvalInterestRate">35% per annum</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loan-card" style="border-left: 5px solid #ed8936;">
+                <h3 style="color: #2d3748; margin-bottom: 20px;">💰 Payment Breakdown</h3>
+                
+                <div class="stats-grid">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fed7d7 0%, #fbb6ce 100%);">
+                        <div class="stat-value" style="color: #c53030;" id="approvalTotalInterest">₦350,000</div>
+                        <div class="stat-label">Total Interest</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #bee3f8 0%, #90cdf4 100%);">
+                        <div class="stat-value" style="color: #2b6cb0;" id="approvalTotalRepayment">₦1,350,000</div>
+                        <div class="stat-label">Total Repayment</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #c6f6d5 0%, #9ae6b4 100%);">
+                        <div class="stat-value" style="color: #2f855a;" id="approvalMonthlyPayment">₦112,500</div>
+                        <div class="stat-label">Monthly Payment</div>
+                    </div>
+                </div>
+
+                <div class="table-container" style="margin-top: 20px;">
+                    <h4 style="margin-bottom: 15px; color: #2d3748;">📅 Repayment Schedule Preview</h4>
+                    <table id="repaymentSchedule">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Monthly Payment</th>
+                                <th>Principal</th>
+                                <th>Interest</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody">
+                            <!-- Schedule will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="loan-card" style="border-left: 5px solid #4299e1;">
+                <h3 style="color: #2d3748; margin-bottom: 20px;">📋 Next Steps</h3>
+                <div style="font-size: 1.1em; line-height: 1.8; color: #4a5568;">
+                    <p><strong>1. Document Verification:</strong> Please visit our branch with the following documents:</p>
+                    <ul style="margin: 10px 0 20px 30px;">
+                        <li>Valid government-issued ID</li>
+                        <li>Proof of income (salary slip/bank statements)</li>
+                        <li>Proof of address (utility bill)</li>
+                        <li>Bank Verification Number (BVN)</li>
+                    </ul>
+                    
+                    <p><strong>2. Loan Agreement Signing:</strong> Review and sign the loan agreement documents.</p>
+                    
+                    <p><strong>3. Fund Disbursement:</strong> Funds will be disbursed to your account within 24-48 hours after document verification.</p>
+                    
+                    <p><strong>4. First Payment Due:</strong> Your first monthly payment of <span style="color: #48bb78; font-weight: bold;" id="firstPaymentAmount">₦112,500</span> will be due 30 days from disbursement date.</p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn btn-primary" onclick="printLoanDetails()" style="margin-right: 15px;">🖨️ Print Loan Details</button>
+                <button class="btn btn-success" onclick="downloadLoanAgreement()" style="margin-right: 15px;">📄 Download Agreement</button>
+                <button class="btn btn-secondary" onclick="backToDashboard()">🏠 Back to Dashboard</button>
+            </div>
+        </div>
+
+        <!-- Risk Assessment Panel -->
+        <div id="risk-assessment" class="content-panel">
+            <h2>⚠️ Risk Assessment & Decision Support</h2>
+            
+            <div style="background: #fff5f5; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid #f56565;">
+                <strong>🔍 Automated Risk Analysis:</strong> This system processes applicant data through systematic risk evaluation criteria to support informed decision-making.
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 30px;">
+                <div class="form-group">
+                    <label for="riskApplicationId">Application ID</label>
+                    <input type="text" id="riskApplicationId" placeholder="Enter application ID for assessment">
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary" onclick="performRiskAssessment()">Run Risk Assessment</button>
+                </div>
+            </div>
+
+            <div id="riskResults" class="loan-card" style="display: none;">
+                <h3>📊 Risk Assessment Results</h3>
+                <div class="loan-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Application ID</div>
+                        <div class="detail-value" id="assessedLoanId">LN-2024-001234</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Applicant Name</div>
+                        <div class="detail-value" id="assessedApplicant">Adebayo Johnson</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Risk Score</div>
+                        <div class="detail-value" id="riskScore">72/100</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Risk Category</div>
+                        <div class="detail-value" id="riskCategory"><span class="loan-status status-pending">Medium Risk</span></div>
+                    </div>
+                </div>
+
+                <h4>📈 Key Risk Factors Analysis</h4>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" style="color: #48bb78;">85%</div>
+                        <div class="stat-label">Income Stability</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="color: #ed8936;">68%</div>
+                        <div class="stat-label">Credit History</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="color: #48bb78;">92%</div>
+                        <div class="stat-label">Employment Stability</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" style="color: #f56565;">45%</div>
+                        <div class="stat-label">Debt-to-Income Ratio</div>
+                    </div>
+                </div>
+
+                <h4>📋 Detailed Assessment Breakdown</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Risk Factor</th>
+                                <th>Value</th>
+                                <th>Score</th>
+                                <th>Weight</th>
+                                <th>Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Monthly Income</td>
+                                <td>₦450,000</td>
+                                <td>85/100</td>
+                                <td>25%</td>
+                                <td><span class="loan-status status-approved">Positive</span></td>
+                            </tr>
+                            <tr>
+                                <td>Credit Score</td>
+                                <td>650</td>
+                                <td>68/100</td>
+                                <td>20%</td>
+                                <td><span class="loan-status status-pending">Moderate</span></td>
+                            </tr>
+                            <tr>
+                                <td>Employment Type</td>
+                                <td>Full-time</td>
+                                <td>92/100</td>
+                                <td>15%</td>
+                                <td><span class="loan-status status-approved">Positive</span></td>
+                            </tr>
+                            <tr>
+                                <td>Debt-to-Income</td>
+                                <td>55%</td>
+                                <td>45/100</td>
+                                <td>20%</td>
+                                <td><span class="loan-status status-rejected">Negative</span></td>
+                            </tr>
+                            <tr>
+                                <td>Loan Amount</td>
+                                <td>₦2,500,000</td>
+                                <td>70/100</td>
+                                <td>10%</td>
+                                <td><span class="loan-status status-pending">Moderate</span></td>
+                            </tr>
+                            <tr>
+                                <td>Loan Tenure</td>
+                                <td>36 months</td>
+                                <td>75/100</td>
+                                <td>10%</td>
+                                <td><span class="loan-status status-approved">Positive</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4>💡 Recommendation</h4>
+                <div style="background: #f0f9ff; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <strong>System Recommendation:</strong> CONDITIONAL APPROVAL
+                    <br><br>
+                    <strong>Conditions:</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Reduce loan amount to ₦2,000,000 (from ₦2,500,000)</li>
+                        <li>Provide additional collateral worth ₦500,000</li>
+                        <li>Consider shorter tenure (24 months instead of 36)</li>
+                        <li>Verify income with recent bank statements</li>
+                    </ul>
+                    <br>
+                    <strong>Alternative Terms:</strong> Interest rate of 19.5% (instead of standard 18.5%) to compensate for elevated risk.
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-success">Accept Recommendation</button>
+                    <button class="btn btn-primary">Modify Terms</button>
+                    <button class="btn btn-secondary">Request Additional Documentation</button>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 40px;">🔍 Recent Risk Assessments</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Application ID</th>
+                            <th>Applicant</th>
+                            <th>Amount</th>
+                            <th>Risk Score</th>
+                            <th>Risk Level</th>
+                            <th>Recommendation</th>
+                            <th>Date Assessed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>LN-2024-001234</td>
+                            <td>Adebayo Johnson</td>
+                            <td>₦2,500,000</td>
+                            <td>72/100</td>
+                            <td><span class="loan-status status-pending">Medium</span></td>
+                            <td>Conditional Approval</td>
+                            <td>15 Aug 2025</td>
+                        </tr>
+                        <tr>
+                            <td>LN-2024-001233</td>
+                            <td>Fatima Abubakar</td>
+                            <td>₦1,800,000</td>
+                            <td>89/100</td>
+                            <td><span class="loan-status status-approved">Low</span></td>
+                            <td>Full Approval</td>
+                            <td>14 Aug 2025</td>
+                        </tr>
+                        <tr>
+                            <td>LN-2024-001232</td>
+                            <td>Chidi Okwu</td>
+                            <td>₦3,200,000</td>
+                            <td>45/100</td>
+                            <td><span class="loan-status status-rejected">High</span></td>
+                            <td>Rejection</td>
+                            <td>13 Aug 2025</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div id="active-loans" class="content-panel">
+            <h2>💰 Active Loans</h2>
+            
+            <div class="search-filter">
+                <input type="text" placeholder="Search by borrower name or loan ID..." id="searchLoans">
+                <select id="filterLoanStatus">
+                    <option value="">All Loans</option>
+                    <option value="current">Current</option>
+                    <option value="overdue">Overdue</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="loan-card">
+                <div class="loan-header">
+                    <div class="loan-id">LN-2024-001200</div>
+                    <div class="loan-status status-active">Active</div>
+                </div>
+                <div class="loan-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Borrower</div>
+                        <div class="detail-value">Kemi Adeyemi</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Principal Amount</div>
+                        <div class="detail-value">₦1,500,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Outstanding Balance</div>
+                        <div class="detail-value">₦890,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Monthly Payment</div>
+                        <div class="detail-value">₦85,500</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Next Payment Due</div>
+                        <div class="detail-value">25 Aug 2025</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Loan Progress</div>
+                        <div class="detail-value">60% Completed</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-primary">Record Payment</button>
+                    <button class="btn btn-secondary">View Statement</button>
+                    <button class="btn btn-secondary">Contact Borrower</button>
+                </div>
+            </div>
+
+            <div class="loan-card">
+                <div class="loan-header">
+                    <div class="loan-id">LN-2024-001198</div>
+                    <div class="loan-status status-active">Active</div>
+                </div>
+                <div class="loan-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Borrower</div>
+                        <div class="detail-value">Tunde Bakare</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Principal Amount</div>
+                        <div class="detail-value">₦800,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Outstanding Balance</div>
+                        <div class="detail-value">₦320,000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Monthly Payment</div>
+                        <div class="detail-value">₦45,200</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Next Payment Due</div>
+                        <div class="detail-value">28 Aug 2025</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Loan Progress</div>
+                        <div class="detail-value">80% Completed</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <button class="btn btn-primary">Record Payment</button>
+                    <button class="btn btn-secondary">View Statement</button>
+                    <button class="btn btn-secondary">Contact Borrower</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payments Panel -->
+        <div id="payments" class="content-panel">
+            <h2>💳 Payment Management</h2>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="paymentLoanId">Loan ID</label>
+                    <input type="text" id="paymentLoanId" placeholder="Enter loan ID">
+                </div>
+                <div class="form-group currency-input">
+                    <label for="paymentAmount">Payment Amount (₦)</label>
+                    <input type="number" id="paymentAmount" placeholder="Enter amount">
+                </div>
+                <div class="form-group">
+                    <label for="paymentDate">Payment Date</label>
+                    <input type="date" id="paymentDate">
+                </div>
+                <div class="form-group">
+                    <label for="paymentMethod">Payment Method</label>
+                    <select id="paymentMethod">
+                        <option value="">Select method</option>
+                        <option value="bank-transfer">Bank Transfer</option>
+                        <option value="cash">Cash</option>
+                        <option value="cheque">Cheque</option>
+                        <option value="online">Online Payment</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary">Record Payment</button>
+            <button class="btn btn-secondary">Generate Receipt</button>
+
+            <h3 style="margin-top: 30px;">Recent Payments</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Loan ID</th>
+                            <th>Borrower</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PAY-2024-5678</td>
+                            <td>LN-2024-001200</td>
+                            <td>Kemi Adeyemi</td>
+                            <td>₦85,500</td>
+                            <td>15 Aug 2025</td>
+                            <td>Bank Transfer</td>
+                            <td><span class="loan-status status-approved">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>PAY-2024-5677</td>
+                            <td>LN-2024-001198</td>
+                            <td>Tunde Bakare</td>
+                            <td>₦45,200</td>
+                            <td>14 Aug 2025</td>
+                            <td>Online Payment</td>
+                            <td><span class="loan-status status-approved">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>PAY-2024-5676</td>
+                            <td>LN-2024-001195</td>
+                            <td>Grace Okafor</td>
+                            <td>₦120,000</td>
+                            <td>13 Aug 2025</td>
+                            <td>Cash</td>
+                            <td><span class="loan-status status-approved">Completed</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports Panel -->
+        <div id="reports" class="content-panel">
+            <h2>📈 Reports & Analytics</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">₦12.8M</div>
+                    <div class="stat-label">This Month Disbursements</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">₦8.4M</div>
+                    <div class="stat-label">This Month Collections</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">2.3%</div>
+                    <div class="stat-label">Default Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">18.5%</div>
+                    <div class="stat-label">Average Interest Rate</div>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="reportType">Report Type</label>
+                    <select id="reportType">
+                        <option value="">Select report type</option>
+                        <option value="portfolio-summary">Portfolio Summary</option>
+                        <option value="collection-report">Collection Report</option>
+                        <option value="overdue-report">Overdue Loans Report</option>
+                        <option value="monthly-disbursement">Monthly Disbursement</option>
+                        <option value="customer-analysis">Customer Analysis</option>
+                        <option value="performance-metrics">Performance Metrics</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reportPeriod">Report Period</label>
+                    <select id="reportPeriod">
+                        <option value="">Select period</option>
+                        <option value="current-month">Current Month</option>
+                        <option value="last-month">Last Month</option>
+                        <option value="quarter">This Quarter</option>
+                        <option value="year">This Year</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reportFormat">Export Format</label>
+                    <select id="reportFormat">
+                        <option value="pdf">PDF Document</option>
+                        <option value="excel">Excel Spreadsheet</option>
+                        <option value="csv">CSV File</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-primary">Generate Report</button>
+            <button class="btn btn-secondary">Schedule Automated Report</button>
+
+            <h3 style="margin-top: 30px;">Quick Insights</h3>
+            <div class="loan-card">
+                <h4>Portfolio Health Overview</h4>
+                <div class="loan-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Total Active Loans</div>
+                        <div class="detail-value">89 loans</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Current Loans (0-30 days)</div>
+                        <div class="detail-value">84 loans (94.4%)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Past Due (31-60 days)</div>
+                        <div class="detail-value">3 loans (3.4%)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Seriously Delinquent (61+ days)</div>
+                        <div class="detail-value">2 loans (2.2%)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loan-card">
+                <h4>Monthly Performance Trends</h4>
+                <div class="loan-details">
+                    <div class="detail-item">
+                        <div class="detail-label">New Applications</div>
+                        <div class="detail-value">23 (+15% vs last month)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Approval Rate</div>
+                        <div class="detail-value">78.3% (+2.1% vs last month)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Average Loan Size</div>
+                        <div class="detail-value">₦1.85M (-5.2% vs last month)</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Collection Efficiency</div>
+                        <div class="detail-value">96.8% (+1.2% vs last month)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showPanel(panelId) {
+            // Hide all panels
+            const panels = document.querySelectorAll('.content-panel');
+            panels.forEach(panel => panel.classList.remove('active'));
+            
+            // Remove active class from all tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected panel
+            document.getElementById(panelId).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Risk assessment function
+        function performRiskAssessment() {
+            const applicationId = document.getElementById('riskApplicationId').value;
+            
+            if (!applicationId) {
+                alert('Please enter an Application ID to perform risk assessment.');
+                return;
+            }
+
+            // Show loading state
+            alert('Processing risk assessment... This may take a few moments.');
+
+            // Simulate processing delay
+            setTimeout(() => {
+                // Show risk assessment results
+                document.getElementById('riskResults').style.display = 'block';
+                document.getElementById('assessedLoanId').textContent = applicationId;
+                
+                // Scroll to results
+                document.getElementById('riskResults').scrollIntoView({ behavior: 'smooth' });
+                
+                alert('Risk assessment completed! Results are displayed below.');
+            }, 2000);
+        }
+
+        function processApplication(action) {
+            if (action === 'approve') {
+                alert('Application approved successfully! Loan documents will be prepared.');
+            } else if (action === 'reject') {
+                const reason = prompt('Please provide reason for rejection:');
+                if (reason) {
+                    alert(`Application rejected. Reason: ${reason}`);
+                }
+            }
+        }
+
+        function viewDetails() {
+            alert('Opening detailed application view...');
+        }
+
+        // Form submission handler
+        document.getElementById('loanForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const applicantName = formData.get('applicantName');
+            const loanAmount = formData.get('loanAmount');
+            
+            // Generate a simple loan ID
+            const loanId = 'LN-2024-' + String(Math.floor(Math.random() * 900000) + 100000);
+            
+            alert(`Loan application submitted successfully!
+            
+🤖 AUTOMATED PROCESSING INITIATED
+
+Application Details:
+- Loan ID: ${loanId}
+- Applicant: ${applicantName}
+- Requested Amount: ₦${parseInt(loanAmount).toLocaleString()}
+
+PROCESSING STAGES:
+✅ Data Collection Complete
+⏳ Data Validation & Preprocessing
+⏳ Risk Factor Analysis
+⏳ Credit Assessment
+⏳ Decision Generation
+
+The system will automatically:
+- Validate all input data
+- Calculate debt-to-income ratios
+- Assess employment stability
+- Evaluate credit risk factors
+- Generate risk score and recommendation
+
+You will be notified within 2-4 hours with the automated assessment results.`);
+            
+            // Reset form after submission
+            this.reset();
+        });
+
+        // Search functionality for applications
+        document.getElementById('searchApplications').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            // In a real application, this would filter the table rows
+            console.log('Searching applications for:', searchTerm);
+        });
+
+        // Filter functionality
+        document.getElementById('filterStatus').addEventListener('change', function() {
+            const status = this.value;
+            console.log('Filtering by status:', status);
+        });
+
+        // Add some interactive features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-fill current date for payment date
+            const paymentDateField = document.getElementById('paymentDate');
+            if (paymentDateField) {
+                const today = new Date().toISOString().split('T')[0];
+                paymentDateField.value = today;
+            }
+
+            // Format currency inputs
+            const currencyInputs = document.querySelectorAll('input[type="number"]');
+            currencyInputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (this.value) {
+                        const value = parseInt(this.value);
+                        if (value >= 1000) {
+                            this.title = `₦${value.toLocaleString()}`;
+                        }
+                    }
+                });
+            });
+        });
+
+        // Mock function for recording payments
+        function recordPayment() {
+            const loanId = document.getElementById('paymentLoanId').value;
+            const amount = document.getElementById('paymentAmount').value;
+            const date = document.getElementById('paymentDate').value;
+            const method = document.getElementById('paymentMethod').value;
+
+            if (!loanId || !amount || !date || !method) {
+                alert('Please fill in all payment details.');
+                return;
+            }
+
+            const paymentId = 'PAY-2024-' + String(Math.floor(Math.random() * 9000) + 1000);
+            
+            alert(`Payment recorded successfully!
+            
+Payment Details:
+- Payment ID: ${paymentId}
+- Loan ID: ${loanId}
+- Amount: ₦${parseInt(amount).toLocaleString()}
+- Date: ${date}
+- Method: ${method}
+
+Receipt has been generated and will be sent to the borrower.`);
+
+            // Clear form
+            document.getElementById('paymentLoanId').value = '';
+            document.getElementById('paymentAmount').value = '';
+            document.getElementById('paymentMethod').value = '';
+        }
+
+        // Add payment recording functionality to the button
+        document.addEventListener('DOMContentLoaded', function() {
+            const recordPaymentBtns = document.querySelectorAll('.btn-primary');
+            recordPaymentBtns.forEach(btn => {
+                if (btn.textContent.trim() === 'Record Payment') {
+                    btn.addEventListener('click', recordPayment);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
